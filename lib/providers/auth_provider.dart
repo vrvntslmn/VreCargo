@@ -1,51 +1,58 @@
-import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
+import 'package:flutter/foundation.dart';
 
-import '../data/auth_repository.dart';
+import '../data/firebase/auth_repository.dart';
 
 class AuthProvider extends ChangeNotifier {
-  AuthProvider(this.repo);
-  final AuthRepository repo;
-  String? role, error;
-  bool busy = false;
+  AuthProvider(this._repository);
+  final AuthRepository _repository;
+  String? _role;
+  String? _error;
+  bool _isLoading = false;
+
+  String? get role => _role;
+  String? get error => _error;
+  bool get isLoading => _isLoading;
 
   Future<void> restore() async {
-    if (repo.auth.currentUser != null) await run(() async {});
+    if (_repository.isSignedIn) await _run(_repository.readRole);
   }
 
-  Future<void> submit(String phone, String password, {String? name}) => run(
-    () => name == null
-        ? repo.login(phone, password)
-        : repo.register(name, phone, password),
-  );
+  Future<void> signIn(String phone, String password) => _run(() async {
+    await _repository.signIn(phone, password);
+    return _repository.readRole();
+  });
 
-  Future<void> run(Future<void> Function() action) async {
-    busy = true;
-    error = null;
+  Future<void> register(String name, String phone, String password) =>
+      _run(() async {
+        await _repository.register(name, phone, password);
+        return _repository.readRole();
+      });
+
+  Future<void> logout() => _run(() async {
+    await _repository.signOut();
+    return null;
+  });
+
+  void clearError() {
+    _error = null;
+    notifyListeners();
+  }
+
+  Future<void> _run(Future<String?> Function() action) async {
+    if (_isLoading) return;
+    _isLoading = true;
+    _error = null;
     notifyListeners();
     try {
-      await action();
-      role = await repo.readRole();
+      _role = await action();
     } on FirebaseAuthException catch (e) {
-      error = switch (e.code) {
-        'email-already-in-use' => 'Утасны дугаар бүртгэлтэй байна',
-        'invalid-credential' ||
-        'wrong-password' ||
-        'user-not-found' => 'Утас эсвэл нууц үг буруу байна',
-        _ => 'Нэвтрэхэд алдаа гарлаа. Дахин оролдоно уу.',
-      };
+      _error = authErrorMessage(e.code);
     } catch (_) {
-      error = 'Бүртгэл уншиж чадсангүй. Холболтоо шалгана уу.';
+      _error = 'Бүртгэл уншиж чадсангүй. Холболтоо шалгана уу.';
     } finally {
-      busy = false;
+      _isLoading = false;
       notifyListeners();
     }
-  }
-
-  Future<void> logout() async {
-    await repo.auth.signOut();
-    role = null;
-    error = null;
-    notifyListeners();
   }
 }

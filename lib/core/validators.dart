@@ -1,3 +1,8 @@
+String? validateName(String? value) {
+  if (value == null || value.trim().isEmpty) return 'Нэрээ оруулна уу';
+  return null;
+}
+
 String? validatePhone(String? value) =>
     RegExp(r'^[6-9][0-9]{7}$').hasMatch(value ?? '')
     ? null

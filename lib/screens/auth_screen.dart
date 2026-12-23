@@ -39,7 +39,7 @@ class _AuthScreenState extends State<AuthScreen> {
             TextFormField(
               controller: name,
               decoration: const InputDecoration(labelText: 'Нэр'),
-              validator: (v) => v!.trim().isEmpty ? 'Нэрээ оруулна уу' : null,
+              validator: validateName,
             ),
             const SizedBox(height: 16),
           ],
@@ -63,25 +63,28 @@ class _AuthScreenState extends State<AuthScreen> {
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           FilledButton(
-            onPressed: auth.busy
+            onPressed: auth.isLoading
                 ? null
                 : () {
-                    if (form.currentState!.validate()) {
-                      auth.submit(
+                    if (!form.currentState!.validate()) return;
+                    if (register) {
+                      auth.register(
+                        name.text.trim(),
                         phone.text,
                         password.text,
-                        name: register ? name.text.trim() : null,
                       );
+                    } else {
+                      auth.signIn(phone.text, password.text);
                     }
                   },
-            child: Text(auth.busy ? 'Түр хүлээнэ үү' : title),
+            child: Text(auth.isLoading ? 'Түр хүлээнэ үү' : title),
           ),
           TextButton(
-            onPressed: auth.busy
+            onPressed: auth.isLoading
                 ? null
                 : () {
                     form.currentState!.reset();
-                    auth.error = null;
+                    auth.clearError();
                     setState(() => register = !register);
                   },
             child: Text(register ? 'Нэвтрэх' : 'Бүртгүүлэх'),
