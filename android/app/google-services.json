@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "893153876977",
+    "project_id": "vrecargo-1351",
+    "storage_bucket": "vrecargo-1351.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:893153876977:android:2ba7bd15a14be774340250",
+        "android_client_info": {
+          "package_name": "mn.vrecargo.vre_cargo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUUuBKhfabYK1hK0gv5ObFBF2ZM8XxalQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

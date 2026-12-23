@@ -1,0 +1,24 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "vrecargo-1351",
+          "appId": "1:893153876977:android:2ba7bd15a14be774340250",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "vrecargo-1351",
+          "configurations": {
+            "android": "1:893153876977:android:2ba7bd15a14be774340250"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}
