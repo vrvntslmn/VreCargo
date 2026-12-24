@@ -48,10 +48,16 @@ class AuthRepository {
     );
   }
 
+  String get uid => _auth.currentUser!.uid;
+  String name = '';
+  String phone = '';
+
   Future<String> readRole() async {
     final doc = await _users.doc(_auth.currentUser!.uid).get();
     final role = doc.data()?['role'];
     if (role != 'admin' && role != 'user') throw StateError('Missing role');
+    name = doc.get('name');
+    phone = doc.get('phone');
     return role as String;
   }
 }

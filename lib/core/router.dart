@@ -1,3 +1,8 @@
+import 'package:provider/provider.dart';
+
+import '../providers/cargo_provider.dart';
+import '../screens/cargos_screen.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -25,7 +30,17 @@ GoRouter createRouter(AuthProvider auth) => GoRouter(
         GoRoute(path: '/login', builder: (_, _) => const AuthScreen()),
         GoRoute(
           path: '/user',
-          builder: (_, _) => const Center(child: Text('Миний ачаа')),
+          builder: (context, _) => ChangeNotifierProvider(
+            key: ValueKey(auth.uid),
+            create: (context) => CargoProvider(
+              context.read(),
+              context.read(),
+              auth.uid,
+              auth.name,
+              auth.phone,
+            )..load(),
+            child: const CargosScreen(),
+          ),
         ),
         GoRoute(
           path: '/admin',

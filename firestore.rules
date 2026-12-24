@@ -14,5 +14,54 @@ service cloud.firestore {
         && request.resource.data.phone.matches('^[6-9][0-9]{7}$')
         && request.auth.token.email == request.resource.data.phone + '@vrecargo.invalid';
     }
+
+    function customer() {
+      return request.auth != null &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'user';
+    }
+
+    match /cargos/{id} {
+      function ownsRegistered() {
+        return customer() && resource.data.ownerId == request.auth.uid
+          && resource.data.status == 'registered';
+      }
+      function valid(data) {
+        return data.code is string && data.code.matches('^[A-Z0-9]{8,20}$')
+          && data.description is string && data.description.matches('(?s).*\\S.*')
+          && getAfter(/databases/$(database)/documents/tracking/$(data.code)).data.cargoId == id;
+      }
+      allow read: if request.auth != null && resource.data.ownerId == request.auth.uid;
+      allow create: if customer()
+        && request.resource.data.keys().hasOnly(['code','description','ownerId','status','history'])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == 'registered'
+        && request.resource.data.history.keys().hasOnly(['registered'])
+        && request.resource.data.history.registered == request.time
+        && valid(request.resource.data);
+      allow update: if ownsRegistered()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['code','description'])
+        && valid(request.resource.data)
+        && (request.resource.data.code == resource.data.code ||
+          !existsAfter(/databases/$(database)/documents/tracking/$(resource.data.code)));
+      allow delete: if ownsRegistered()
+        && !existsAfter(/databases/$(database)/documents/tracking/$(resource.data.code));
+    }
+
+    match /tracking/{code} {
+      function linked(id) {
+        let cargo = getAfter(/databases/$(database)/documents/cargos/$(id)).data;
+        return cargo.ownerId == request.auth.uid && cargo.code == code && cargo.status == 'registered';
+      }
+      function released(id) {
+        let path = /databases/$(database)/documents/cargos/$(id);
+        return get(path).data.ownerId == request.auth.uid &&
+          (!existsAfter(path) || getAfter(path).data.code != code);
+      }
+      allow get: if customer();
+      allow create: if customer() && request.resource.data.keys().hasOnly(['cargoId'])
+        && request.resource.data.cargoId.matches('^[A-Za-z0-9]{20}$')
+        && linked(request.resource.data.cargoId);
+      allow delete: if customer() && released(resource.data.cargoId);
+    }
   }
 }

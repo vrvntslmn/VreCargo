@@ -10,6 +10,9 @@ class AuthProvider extends ChangeNotifier {
   String? _error;
   bool _isLoading = false;
 
+  String get uid => _repository.uid;
+  String get name => _repository.name;
+  String get phone => _repository.phone;
   String? get role => _role;
   String? get error => _error;
   bool get isLoading => _isLoading;
