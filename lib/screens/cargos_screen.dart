@@ -69,6 +69,7 @@ class CargosScreen extends StatelessWidget {
             Card(
               margin: const EdgeInsets.only(top: 10),
               child: ListTile(
+                titleAlignment: ListTileTitleAlignment.center,
                 leading: const Icon(Icons.inventory_2_outlined),
                 title: Text(cargo.code),
                 subtitle: Text('${cargo.status.label}\n${priceLabel(cargo)}'),
