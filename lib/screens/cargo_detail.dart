@@ -45,7 +45,7 @@ Future<void> showCargoDetail(
                       title: const Text('Жин'),
                       subtitle: Text(
                         cargo.weight == null
-                            ? 'Жинлээгүй'
+                            ? 'Хүлээгдэж буй'
                             : '${cargo.weight} кг',
                       ),
                     ),

@@ -338,7 +338,7 @@ class CargoCard extends StatelessWidget {
                         Flexible(
                           child: Text(
                             cargo.price == null
-                                ? 'Жинлээгүй'
+                                ? 'Хүлээгдэж буй'
                                 : money(cargo.price!),
                             style: theme.textTheme.bodyMedium,
                           ),
