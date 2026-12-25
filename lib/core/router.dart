@@ -1,3 +1,6 @@
+import '../screens/admin_screen.dart';
+import '../providers/admin_provider.dart';
+
 import 'package:provider/provider.dart';
 
 import '../providers/cargo_provider.dart';
@@ -44,8 +47,11 @@ GoRouter createRouter(AuthProvider auth) => GoRouter(
         ),
         GoRoute(
           path: '/admin',
-          builder: (_, _) =>
-              const Center(child: Text('Админы хяналтын самбар')),
+          builder: (_, _) => ChangeNotifierProvider(
+            create: (context) =>
+                AdminProvider(context.read(), context.read())..load(),
+            child: const AdminScreen(),
+          ),
         ),
       ],
     ),

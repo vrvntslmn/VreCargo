@@ -1,3 +1,5 @@
+import '../../core/pricing.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../models/cargo.dart';
@@ -10,8 +12,11 @@ class CargoRepository {
   CollectionReference<Map<String, dynamic>> get _cargos =>
       _db.collection('cargos');
 
-  Stream<List<Cargo>> watch(String uid) => _cargos
-      .where('ownerId', isEqualTo: uid)
+  Stream<List<Cargo>> watch(String uid) =>
+      _watch(_cargos.where('ownerId', isEqualTo: uid));
+  Stream<List<Cargo>> watchAll() => _watch(_cargos);
+
+  Stream<List<Cargo>> _watch(Query<Map<String, dynamic>> query) => query
       .snapshots(includeMetadataChanges: true)
       .where((s) => !s.metadata.hasPendingWrites && !s.metadata.isFromCache)
       .map(
@@ -77,4 +82,49 @@ class CargoRepository {
     tx.delete(_db.collection('tracking').doc(item.code));
     tx.delete(_cargos.doc(item.id));
   });
+
+  Future<({String name, String phone})> owner(String uid) async {
+    final doc = await _db.collection('users').doc(uid).get();
+    return (name: doc.get('name') as String, phone: doc.get('phone') as String);
+  }
+
+  Future<void> weigh(Cargo item, double kg) => _change(item, (tx, ref) {
+    if (item.status != CargoStatus.warehouse) {
+      throw const FormatException('Зөвхөн агуулахад ирсэн ачааг жинлэнэ');
+    }
+    tx.update(ref, {'weight': kg, 'price': cargoPrice(kg)});
+  });
+
+  Future<void> advance(Cargo item) => _change(item, (tx, ref) {
+    final next = item.status.next;
+    if (next == null) throw const FormatException('Ачааг аль хэдийн олгосон');
+    if (next == CargoStatus.shipping && item.weight == null) {
+      throw const FormatException('Эхлээд жин бүртгэнэ үү');
+    }
+    tx.update(ref, {
+      'status': next.name,
+      'history.${next.name}': FieldValue.serverTimestamp(),
+    });
+  });
+
+  // Хоёр админ нэгэн зэрэг дарсан ч нэг алхмаас илүү урагшлахгүй.
+  Future<void> _change(
+    Cargo item,
+    void Function(Transaction, DocumentReference<Map<String, dynamic>>) write,
+  ) {
+    final ref = _cargos.doc(item.id);
+    return _db.runTransaction((tx) async {
+      final row = (await tx.get(ref)).data();
+      if (row == null ||
+          row['status'] != item.status.name ||
+          row['weight'] != item.weight ||
+          row['code'] != item.code ||
+          row['description'] != item.description) {
+        throw const FormatException(
+          'Ачаа өөрчлөгдсөн байна. Дахин шалгана уу.',
+        );
+      }
+      write(tx, ref);
+    });
+  }
 }
