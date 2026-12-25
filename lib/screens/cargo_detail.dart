@@ -1,3 +1,6 @@
+import 'cargo_progress.dart';
+import '../core/pricing.dart';
+
 import 'package:flutter/material.dart';
 
 import '../models/cargo.dart';
@@ -32,38 +35,69 @@ Future<void> showCargoDetail(
             children: [
               Text(cargo.code, style: Theme.of(sheet).textTheme.titleLarge),
               Text(cargo.description),
-              const Divider(),
-              Text(
-                'Жин: ${cargo.weight == null ? "Жинлээгүй" : "${cargo.weight} кг"}',
-              ),
-              Text(
-                'Үнэ: ${cargo.price == null ? "Хүлээгдэж байна" : "${cargo.price} ₮"}',
-              ),
-              const SizedBox(height: 16),
-              Text('Ачааны явц', style: Theme.of(sheet).textTheme.titleMedium),
-              for (final status in CargoStatus.values)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    cargo.history.containsKey(status)
-                        ? Icons.check_circle
-                        : Icons.radio_button_unchecked,
-                    color: cargo.history.containsKey(status)
-                        ? Theme.of(sheet).colorScheme.primary
-                        : null,
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.scale_outlined),
+                      title: const Text('Жин'),
+                      subtitle: Text(
+                        cargo.weight == null
+                            ? 'Жинлээгүй'
+                            : '${cargo.weight} кг',
+                      ),
+                    ),
                   ),
-                  title: Text(status.label),
-                  subtitle: cargo.history[status] == null
-                      ? null
-                      : Text(formatDate(cargo.history[status]!)),
-                ),
+                  Expanded(
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.payments_outlined),
+                      title: const Text('Үнэ'),
+                      subtitle: Text(
+                        cargo.price == null ? 'Тооцоогүй' : money(cargo.price!),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 28),
+              Text('Ачааны явц', style: Theme.of(sheet).textTheme.titleMedium),
+              const SizedBox(height: 16),
+              CargoProgress(cargo.status),
+              const SizedBox(height: 12),
+              for (final status in CargoStatus.values.reversed)
+                if (cargo.history.containsKey(status))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            status.label,
+                            style: TextStyle(
+                              color: status == cargo.status
+                                  ? Theme.of(sheet).colorScheme.primary
+                                  : null,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          formatDate(cargo.history[status]!),
+                          style: Theme.of(sheet).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+              const SizedBox(height: 12),
               if (cargo.canEdit)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
                   children: [
                     TextButton.icon(
                       icon: const Icon(Icons.edit_outlined),
-                      label: const Text('Засах'),
+                      label: const Text('Мэдээлэл засах'),
                       onPressed: () => Navigator.pop(sheet, 'edit'),
                     ),
                     TextButton.icon(

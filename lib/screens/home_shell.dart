@@ -12,6 +12,7 @@ class HomeShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
     final auth = context.watch<AuthProvider>();
+    if (auth.role == "user") return child;
     return Scaffold(
       appBar: AppBar(
         title: const Text('VreCargo'),
